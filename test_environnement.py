@@ -116,7 +116,7 @@ except ActionImpossible as e:
 
 #---- TEST 6 ----#
 
-g = Grille(6, 6, {(2, 2), (3, 2), (3, 3)})
+g = Grille(6, 6, {(2, 2), (3, 2), (3, 3)}) # 6 x 6 + définition des obstacles
 robots = [Robot("R1", 10, (1, 0), (5, 4)), Robot("R2", 8, (4, 0), (5, 5))]
 materiaux = [
     Materiau("M1", "Bois", 4, (1, 3)),
