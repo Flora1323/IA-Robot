@@ -29,8 +29,6 @@ class Robot:
     charge: int = 0   #0 par défaut
     materiaux_portes: list = field(default_factory=list)   # liste vide par défaut
 
-
-"""True si la case est dans la grille ET n'est pas un obstacle."""
 class Grille:
     def __init__(self, nb_lignes: int, nb_colonnes: int, obstacles: set[Case]):
         self.nb_lignes = nb_lignes
@@ -38,6 +36,7 @@ class Grille:
         self.obstacles = obstacles
 
     def est_valide(self, case: Case) -> bool:
+        """True si la case est dans la grille ET n'est pas un obstacle."""
         ligne, colonne = case
         return (0 <= ligne < self.nb_lignes
                 and 0 <= colonne < self.nb_colonnes
@@ -61,15 +60,16 @@ def deplacer(robot: Robot, destination: Case, grille: Grille) -> None:
 
 def charger(robot: Robot, materiau: Materiau) -> None:
     if materiau.etat != EtatMateriau.AU_STOCK:
-        raise ActionImpossible(f"Le matériau {materiau.id} n'est pas au stock")
+        raise ActionImpossible(f"le matériau {materiau.id} n'est pas au stock")
 
     if robot.position != materiau.position:
-        raise ActionImpossible("Le robot n'est pas sur la case du matériau")
+        raise ActionImpossible(f"le robot {robot.id} est en {robot.position} et le matériau "
+    f"{materiau.id} en {materiau.position}")
 
     if robot.charge + materiau.poids > robot.capacite:
         raise ActionImpossible(
-            f"Charge dépassée : {robot.charge} + {materiau.poids} > {robot.capacite}"
-        )
+            f"{robot.id} porte {robot.charge} kg, ajouter {materiau.poids} kg "
+    f"dépasserait sa capacité de {robot.capacite} kg")
     # Les 3 effets
     robot.charge += materiau.poids # 1. augmenter la charge du robot du poids du matériau
     robot.materiaux_portes.append(materiau) # 2. ajouter le matériau à la liste robot.materiaux_portes
@@ -78,10 +78,10 @@ def charger(robot: Robot, materiau: Materiau) -> None:
 
 def decharger(robot: Robot) -> None:
     if robot.position != robot.depot:
-        raise ActionImpossible("Le robot n'est pas sur son dépôt")
+        raise ActionImpossible(f"le robot {robot.id} n'est pas sur son dépôt {robot.depot}")
     
     if not robot.materiaux_portes:
-        raise ActionImpossible("Le robot ne porte aucun matériau")
+        raise ActionImpossible(f"le robot {robot.id} ne porte aucun matériau")
     
     for materiau in robot.materiaux_portes:
         materiau.etat = EtatMateriau.LIVRE
@@ -124,3 +124,22 @@ def afficher(grille, robots, materiaux) -> None:
 
     for ligne in tableau:
         print(" ".join(case.ljust(2) for case in ligne))
+
+def creer_environnement():
+    g = Grille(6, 6, {(2, 2), (3, 2), (3, 3)})
+    robots = [Robot("R1", 10, (1, 0), (5, 4)), Robot("R2", 8, (4, 0), (5, 5))]
+    materiaux = [
+        Materiau("M1", "Bois", 4, (1, 3)),
+        Materiau("M2", "Acier", 6, (1, 5)),
+        Materiau("M3", "Plastique", 3, (4, 1)),
+        Materiau("M4", "Aluminium", 5, (4, 4)),
+    ]
+    return g, robots, materiaux
+
+    """Crée l'environnement nominal de l'énoncé.
+
+    Retourne un triplet (grille, robots, materiaux) :
+    - grille : Grille 6x6 avec les obstacles (2, 2), (3, 2) et (3, 3)
+    - robots : liste [R1, R2]
+    - materiaux : liste [M1, M2, M3, M4]
+    """
